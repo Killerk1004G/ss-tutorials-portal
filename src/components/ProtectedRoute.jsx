@@ -1,0 +1,24 @@
+import { Navigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+
+export default function ProtectedRoute({ children, requireAdmin = false }) {
+  const { user, profile, loading } = useAuth()
+
+  if (loading) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center text-slate-400 text-sm">
+        Verifying session...
+      </div>
+    )
+  }
+
+  if (!user) {
+    return <Navigate to="/login" replace />
+  }
+
+  if (requireAdmin && profile?.role !== 'admin') {
+    return <Navigate to="/portal" replace />
+  }
+
+  return children
+}
